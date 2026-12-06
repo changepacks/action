@@ -89,3 +89,33 @@ test('createBody does not include reminder when changed=false', () => {
     'Maybe you forgot to write the following files to the latest version',
   )
 })
+
+test('createBody fits a large changeset within the GitHub release body limit', () => {
+  const logs = Array.from({ length: 600 }, (_, i) => ({
+    type: 'Patch' as const,
+    note: `fix ${i} ${'x'.repeat(450)}`,
+  }))
+  const body = createBody({
+    logs,
+    version: '0.8.0',
+    nextVersion: '0.9.0',
+    name: 'pkg',
+    path: 'packages/pkg/package.json',
+    changed: false,
+  })
+  expect(body.length).toBeLessThanOrEqual(125000)
+  expect(body).toStartWith('## pkg@0.8.0 → 0.9.0 - packages/pkg/package.json')
+  expect(body).toContain('more lines omitted')
+})
+
+test('createBody shows the current version when there is no next version', () => {
+  const body = createBody({
+    logs: [{ type: 'Patch', note: 'Bug fix' }],
+    version: null,
+    nextVersion: null,
+    name: null,
+    path: 'packages/pkg/package.json',
+    changed: false,
+  })
+  expect(body).toStartWith('## Unknown@Unknown - packages/pkg/package.json')
+})

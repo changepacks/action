@@ -90,3 +90,27 @@ test('createContents handles empty changepacks object', () => {
 
   expect(contents).toBe('# Changepacks\n')
 })
+
+test('createContents fits many packages within the GitHub comment body limit', () => {
+  const logs = Array.from({ length: 200 }, (_, i) => ({
+    type: 'Patch' as const,
+    note: `fix ${i} ${'x'.repeat(300)}`,
+  }))
+  const changepacks = Object.fromEntries(
+    Array.from({ length: 3 }, (_, i) => [
+      `packages/${i}/package.json`,
+      {
+        logs,
+        version: '1.0.0',
+        nextVersion: '1.0.1',
+        name: `pkg-${i}`,
+        path: `packages/${i}/package.json`,
+        changed: false,
+      },
+    ]),
+  )
+  const contents = createContents(changepacks)
+  expect(contents.length).toBeLessThanOrEqual(65536)
+  expect(contents).toStartWith('# Changepacks\n## pkg-0@1.0.0 → 1.0.1')
+  expect(contents).toContain('more lines omitted')
+})
