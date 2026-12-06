@@ -21,6 +21,7 @@ src/
 ├── send-slack-notification.ts
 ├── create-body.ts        # Release body (Major/Minor/Patch sections)
 ├── create-contents.ts    # PR body aggregator
+├── fit-text.ts           # Trims a body to GitHub's length limit (whole lines + omitted count)
 ├── types.ts              # ChangepackResult, ChangepackConfig, etc.
 └── __tests__/            # 1:1 test files for every module
 ```
